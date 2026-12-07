@@ -1,0 +1,97 @@
+Ai Control Kundeportal – multi-tenant kundeportal
+=================================================
+
+Hvad er det
+-----------
+En selvbetjenings-kundeportal til Ai Control. Kunder opretter selv en konto
+(= deres egen "tenant"/mappe), henter programmer og datablade, og køber eller
+fornyer moduler. Når et modul købes, SIGNERER serveren automatisk en gyldig
+licensnøgle og lægger den klar til download – samme nøgleordning som dine
+udsendte programmer bruger, så nøglen virker direkte.
+
+Bygget på Pythons standardbibliotek – INGEN pip-installation nødvendig.
+
+Filer
+-----
+  webapp.py            – selve web-portalen (start denne)
+  portal_core.py       – tenants, abonnementer, licenssignering (kan testes for sig)
+  secrets/             – IKKE til web/offentlighed:
+       noegle_privat.py     – PRIVAT RSA-nøgle (signering). MÅ ALDRIG DELES.
+       session_secret       – nøgle til cookie-signering (oprettes automatisk)
+  tenants/             – én mappe pr. kunde (oprettes automatisk)
+       <kunde-id>/tenant.json       – oplysninger + login + abonnement
+                  licenser.json      – udstedte licenser (historik)
+                  licens-<modul>.key – færdig nøglefil til download
+                  oplysninger.txt    – menneskelæsbar oversigt
+  pakker/              – release-zip pr. produkt (bygges automatisk 1. gang)
+  Start kundeportal.bat / start_portal.sh – start på Windows / Linux
+
+Start (lokalt)
+--------------
+  Windows:  dobbeltklik "Start kundeportal.bat"
+  Linux:    chmod +x start_portal.sh && ./start_portal.sh
+  Eller:    python3 webapp.py
+Åbn derefter http://localhost:8000
+
+Første gang oprettes en ADMIN-konto:
+  e-mail:   admin@aicontrol.dk
+  kodeord:  admin      <-- SKIFT STRAKS (se nedenfor)
+
+Sådan bruger kunden den
+-----------------------
+  1) "Opret konto" med firma, kontakt, e-mail og kodeord.
+  2) På "Mit overblik" ses programmer og moduler.
+  3) "Bestil / forny": vælg modul + periode -> licensnøgle signeres automatisk.
+  4) Download "licens.key" og læg den i modulets programmappe. Færdig.
+
+SIKKERHED – læs dette før drift
+-------------------------------
+1) PRIVAT NØGLE: filen secrets/noegle_privat.py kan lave gyldige licensnøgler.
+   - Læg den ALDRIG i et offentligt git-repo, og helst ikke i web-roden.
+   - I produktion: sæt i stedet miljøvariabler og slet filen:
+        AICTRL_PRIV_N = <privat modulus>
+        AICTRL_PRIV_D = <privat eksponent>
+     Portalen bruger miljøvariablerne frem for filen, hvis de findes.
+   - Da nøgler signeres automatisk på serveren (dit valg), er serverens
+     sikkerhed afgørende: kør den på en betroet maskine bag HTTPS.
+
+2) ADMIN-KODEORD: skift standard-kodeordet 'admin' straks:
+        sæt AICTRL_ADMIN_PW (og evt. AICTRL_ADMIN_EMAIL) før første start,
+     eller log ind og opret en ny admin og fjern standardkontoen.
+
+3) HTTPS: portalen taler HTTP. Sæt den BAG en reverse proxy (nginx/Caddy/
+   IIS) med TLS, så kodeord og cookies ikke går i klartekst. Cookies er
+   allerede HttpOnly + SameSite=Lax; tilføj "Secure" bag HTTPS.
+
+4) SESSION-HEMMELIGHED: sæt AICTRL_SECRET til en fast, tilfældig værdi i
+   produktion (ellers bruges secrets/session_secret-filen).
+
+Miljøvariabler (valgfrit)
+-------------------------
+  PORT=8000            – lytteport
+  HOST=0.0.0.0         – bind-adresse
+  AICTRL_SECRET=...    – cookie-signering
+  AICTRL_PRIV_N / _D   – privat signeringsnøgle (anbefales frem for filen)
+  AICTRL_ADMIN_EMAIL / AICTRL_ADMIN_PW – admin-login
+
+Priser og produkter
+--------------------
+Redigeres i portal_core.py (PRODUKTER og PERIODER). Betaling er markeret som
+"gennemført" med det samme (demo). I drift kobles "Gennemfør køb" til en rigtig
+betalingsudbyder (Stripe/Quickpay/ePay), og licensen udstedes først ved
+bekræftet betaling.
+
+Vigtig begrænsning: udløb/tilbagekaldelse
+-----------------------------------------
+Den nuværende nøgleordning signerer kun (modul + kundenavn) – ikke en udløbs-
+dato. Portalen styrer derfor abonnements-udløb i sin egen database, men en
+nøgle, kunden allerede har downloadet, udløber ikke af sig selv i programmet,
+og kan ikke "fjernes" eksternt. Ægte udløb/spærring kræver, at nøgleformatet
+udvides med en udløbsdato (signér "modul|kunde|udløb"), og at licens.py i
+programmerne tjekker datoen. Sig til, hvis det skal bygges – det er en
+afgrænset udvidelse af licens.py + noeglegenerator + denne portal.
+
+Backup
+------
+Tag backup af mappen tenants/ (alle kundedata) og secrets/ (nøgler). Uden
+secrets/noegle_privat.py (eller miljøvariablerne) kan der ikke udstedes nøgler.

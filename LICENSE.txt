@@ -1,0 +1,5 @@
+Ai Control Kundeportal
+Copyright (c) Humitech ApS / Ai Control. Alle rettigheder forbeholdes.
+
+Proprietær software. Må ikke kopieres, distribueres eller anvendes uden
+skriftlig tilladelse fra Humitech ApS.

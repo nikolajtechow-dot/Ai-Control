@@ -1,0 +1,86 @@
+Ai Control Kundeportal – kør lokalt (uden server)
+=================================================
+Brug portalen som dit eget onboarding-/licensværktøj på din egen PC.
+Den private nøgle forlader aldrig din maskine. Kunden får bare sin licens.key.
+
+
+1) START PORTALEN
+-----------------
+• Dobbeltklik på:  "Start kundeportal.bat"
+  (Der åbner et sort konsolvindue – lad det stå åbent, mens du arbejder.)
+• Åbn din browser på:  http://localhost:8000
+
+Stop igen: luk konsolvinduet (eller tryk Ctrl+C i det).
+
+
+2) OPRET EN NY KUNDE  (onboarding)
+----------------------------------
+• Klik "Opret konto" øverst til højre.
+• Udfyld firma, kontaktperson, e-mail, (telefon) og vælg et kodeord.
+  - Tip: vælg et kodeord og giv det til kunden, hvis de selv skal kunne logge
+    ind senere – ellers er det bare dit eget til at oprette dem.
+• Tryk "Opret konto". Du lander nu på kundens "Mit overblik".
+
+Der oprettes automatisk en mappe til kunden under:
+   Ai Control Kundeportal\tenants\<kunde-id>\
+med alle oplysninger (tenant.json + oplysninger.txt).
+
+
+3) AKTIVÉR PROGRAM / MODUL  (laver licensnøglen)
+------------------------------------------------
+• Klik "Bestil / forny".
+• Vælg produkt:
+    - Ai HVAC Controller  = selve programmet (ingen nøgle nødvendig)
+    - Ai CTS Modul        = modul, får licensnøgle
+    - Ai Teknisk Assistent= modul, får licensnøgle
+• Vælg periode (1 / 3 / 12 måneder) for moduler.
+• Tryk "Gennemfør køb".
+  -> Serveren signerer licensnøglen automatisk med det samme.
+
+
+4) HENT KUNDENS FILER  (det du sender videre)
+---------------------------------------------
+På "Mit overblik" ved hvert aktivt modul:
+• "licens.key"  – kundens licensnøgle. SEND DENNE til kunden.
+                  Kunden lægger filen i modulets programmappe (fx i
+                  "Ai CTS Modul"-mappen), så låser modulet op.
+• "Program"     – zip med selve programmet (hvis de mangler det).
+• "Datablad"    – PDF med specs/udstyr.
+
+Kunden skal altså bare: lægge licens.key i programmappen. Færdig.
+
+
+5) SE ALLE KUNDER  (admin)
+--------------------------
+• Log ud (øverst til højre), og log ind som admin:
+     e-mail:   admin@aicontrol.dk
+     kodeord:  admin     <-- SKIFT dette (se nedenfor)
+• Under "Admin" ser du alle kunder og deres licenser,
+  og kan tilbagekalde et abonnement (×).
+
+
+6) FØRSTE GANG – SKIFT ADMIN-KODEORD
+------------------------------------
+Standard-admin bruger kodeordet "admin". Skift det, før du bruger portalen
+rigtigt:
+• Luk portalen (luk konsolvinduet).
+• Slet mappen:  Ai Control Kundeportal\tenants\ai-control-admin
+• Sæt dit eget kodeord og start igen – nemmest via "Start kundeportal.bat"
+  efter du har sat en miljøvariabel, ELLER bare opret en ny admin manuelt.
+  (Spørg mig, så laver jeg en lille knap/kommando til at skifte det pænt.)
+
+
+7) BACKUP
+---------
+Tag jævnligt en kopi af disse to mapper:
+   Ai Control Kundeportal\tenants\   (alle kundedata)
+   Ai Control Kundeportal\secrets\   (nøgler)
+Så har du det hele, hvis PC'en skiftes.
+
+
+BEMÆRK
+------
+• Portalen er kun tilgængelig på din egen maskine (localhost) i denne tilstand
+  – kunder kan ikke selv logge ind. Det er bevidst: det er sikrest.
+• Når/hvis du vil have ægte selvbetjening online, flytter vi den på en server
+  og roterer nøglen + sætter HTTPS op. Sig til.

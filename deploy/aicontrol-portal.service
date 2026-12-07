@@ -1,0 +1,21 @@
+[Unit]
+Description=Ai Control Kundeportal
+After=network.target
+
+[Service]
+Type=simple
+User=aicontrol
+Group=aicontrol
+WorkingDirectory=/opt/aicontrol/portal
+EnvironmentFile=/etc/aicontrol-portal.env
+ExecStart=/usr/bin/python3 /opt/aicontrol/portal/webapp.py
+Restart=on-failure
+RestartSec=3
+# hærdning
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+# --- Hemmeligheder (må ALDRIG på GitHub) ---
+secrets/noegle_privat.py
+secrets/session_secret
+secrets/*.key
+.env
+
+# --- Kundedata og runtime (genskabes af appen) ---
+tenants/
+pakker/
+
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

@@ -1,0 +1,5 @@
+# Ret domænet. Caddy henter og forny TLS-certifikat automatisk.
+portal.ditdomæne.dk {
+    encode gzip
+    reverse_proxy 127.0.0.1:8000
+}

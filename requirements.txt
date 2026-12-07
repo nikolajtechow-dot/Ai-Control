@@ -1,0 +1,2 @@
+# Ai Control Kundeportal bruger KUN Pythons standardbibliotek.
+# Ingen pakker at installere. Kræver blot Python 3.8+.
